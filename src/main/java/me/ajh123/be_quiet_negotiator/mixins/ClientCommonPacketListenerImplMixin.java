@@ -3,6 +3,7 @@ package me.ajh123.be_quiet_negotiator.mixins;
 import me.ajh123.be_quiet_negotiator.BeQuietNegotiator;
 import me.ajh123.be_quiet_negotiator.ClientConfig;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.protocol.Packet;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,10 +17,15 @@ public class ClientCommonPacketListenerImplMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private static void onPacketError(Packet<?> arg, Exception exception, CallbackInfo ci) {
-        if (ClientConfig.ignorePacketHandlerErrors()) {
+    private void onPacketError(Packet<?> packet, Exception exception, CallbackInfo ci) {
+        if (BeQuietNegotiator.isConnectedToVanillaServer && ClientConfig.ignorePacketHandlerErrors()) {
+            BeQuietNegotiator.LOGGER.error("Ignored packet handling failure from non-NeoForge server: {}", packet, exception);
             ci.cancel();
-            BeQuietNegotiator.LOGGER.error("Failed to handle packet {}", arg, exception);
         }
+    }
+
+    @Inject(method = "onDisconnect(Lnet/minecraft/network/DisconnectionDetails;)V", at = @At("TAIL"))
+    private void onDisconnect(DisconnectionDetails details, CallbackInfo ci) {
+        BeQuietNegotiator.isConnectedToVanillaServer = false;
     }
 }

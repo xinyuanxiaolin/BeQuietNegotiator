@@ -69,7 +69,8 @@ public class PacketDecoderMixin {
                 }
                 // </Default Minecraft implementation>
             } catch (DecoderException | IOException e) {
-                BeQuietNegotiator.LOGGER.error("Error decoding packet:", e);
+                byteBuf.skipBytes(byteBuf.readableBytes());
+                BeQuietNegotiator.LOGGER.error("Ignored packet decoding failure from non-NeoForge server", e);
                 ci.cancel();
             }
         }

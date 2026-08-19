@@ -1,81 +1,63 @@
 plugins {
-    id 'dev.architectury.loom' version '1.9-SNAPSHOT'
+    id 'java'
+    id 'idea'
     id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.141'
 }
 
-group = project.maven_group
-version = project.mod_version
+group = maven_group
+version = mod_version
 
 base {
-    archivesName = project.archives_name
+    archivesName = "${archives_name}-neoforge-${minecraft_version}"
 }
 
 repositories {
-    // Add NeoForged repository.
-    maven {
-        name = 'NeoForged'
-        url = 'https://maven.neoforged.net/releases'
-    }
-
-    // Add repositories to retrieve artifacts from in here.
-    // You should only use this when depending on other mods because
-    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-    // for more information about repositories.
-}
-
-loom {
-    silentMojangMappingsLicense()
-    mixin {
-        useLegacyMixinAp = true
-        defaultRefmapName.set("be_quiet_negotiator.refmap.json")
-    }
-    neoForge {
-        accessTransformer("$rootDir/src/main/resources/META-INF/accesstransformer.cfg")
-    }
-}
-
-dependencies {
-    minecraft "net.minecraft:minecraft:$project.minecraft_version"
-    mappings loom.officialMojangMappings()
-    neoForge "net.neoforged:neoforge:$project.neoforge_version"
-}
-
-processResources {
-    inputs.property 'version', project.version
-
-    filesMatching('META-INF/neoforge.mods.toml') {
-        expand version: project.version
-    }
+    mavenCentral()
 }
 
 java {
-    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-    // if it is present.
-    // If you remove this line, sources will not be generated.
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
+}
 
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+neoForge {
+    version = neoforge_version
+    runs {
+        client {
+            client()
+            gameDirectory = file('run/client')
+        }
+    }
+    mods {
+        be_quiet_negotiator {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    def properties = [
+            version: mod_version,
+            minecraft_version_range: minecraft_version_range,
+            neoforge_version_range: neoforge_version_range,
+            loader_version_range: loader_version_range
+    ]
+    inputs.properties properties
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand properties
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 21
+    options.encoding = 'UTF-8'
+    options.release = 25
 }
 
-// Configure Maven publishing.
 publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
         }
-    }
-
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-    repositories {
-        // Add repositories to publish to here.
-        // Notice: This block does NOT have the same function as the block in the top level.
-        // The repositories here will be used for publishing your artifact, not for
-        // retrieving dependencies.
     }
 }

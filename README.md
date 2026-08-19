@@ -1,5 +1,11 @@
 # Be Quiet Negotiator
 
+## 26.2 / Youer build
+
+The `dev-26.2-youer` branch targets Minecraft 26.2, NeoForge 26.2.0.59, and Java 25. It is intended for
+Velocity networks where a NeoForge client enters through a vanilla/Paper-compatible lobby using ModPacketFix,
+including Youer hybrid-server networks. The mod remains client-side only and does not replace the server plugin.
+
 Be Quiet Negotiator is a lightweight, client-side-only NeoForge mod that lets modded clients connect to vanilla or
 minimally modded servers (such as Fabric servers with only server-side mods) without triggering NeoForge’s
 strict network negotiation process.
